@@ -119,6 +119,19 @@ remotes:
       issue:
         contents: read
         issues: write
+  actions-fyi/shared-workflows/.github/workflows/_gofix.yml@v4.5.0:
+    sha: 4d0566cab39a6ad084d827a2ce8bbea9121a9bab
+    kind: workflow
+    inputs:
+      working-directory:
+        type: string
+        default: .
+      task:
+        type: string
+        default: fix
+    jobPermissions:
+      fix:
+        contents: read
   actions-fyi/shared-workflows/.github/workflows/_label-sync.yml@v4.5.0:
     sha: 4d0566cab39a6ad084d827a2ce8bbea9121a9bab
     kind: workflow
