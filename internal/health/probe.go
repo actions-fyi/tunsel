@@ -96,9 +96,13 @@ func probeICMP(ctx context.Context, p Probe) (time.Duration, error) {
 	}
 	defer pc.Close()
 	if dl, ok := ctx.Deadline(); ok {
-		pc.SetDeadline(dl)
+		// Without a deadline the read below could wait forever.
+		if err := pc.SetDeadline(dl); err != nil {
+			return 0, fmt.Errorf("set deadline: %w", err)
+		}
 	}
-	stop := context.AfterFunc(ctx, func() { pc.SetDeadline(time.Unix(1, 0)) })
+	// Best effort: the deadline set above already bounds the read.
+	stop := context.AfterFunc(ctx, func() { _ = pc.SetDeadline(time.Unix(1, 0)) })
 	defer stop()
 
 	var token [12]byte

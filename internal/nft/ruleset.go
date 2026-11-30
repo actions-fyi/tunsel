@@ -617,14 +617,16 @@ func largeBuffers(conn *netlink.Conn) error {
 	if err != nil {
 		return err
 	}
+	// Larger buffers are best effort: the connection works without them,
+	// only very large batches need them. So none of these errors is fatal.
 	var forced bool
-	rc.Control(func(fd uintptr) {
+	_ = rc.Control(func(fd uintptr) {
 		forced = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_SNDBUFFORCE, size) == nil &&
 			unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUFFORCE, size) == nil
 	})
 	if !forced {
-		conn.SetWriteBuffer(size)
-		conn.SetReadBuffer(size)
+		_ = conn.SetWriteBuffer(size)
+		_ = conn.SetReadBuffer(size)
 	}
 	return nil
 }
