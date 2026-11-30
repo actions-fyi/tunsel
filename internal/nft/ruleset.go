@@ -618,13 +618,19 @@ func largeBuffers(conn *netlink.Conn) error {
 		return err
 	}
 	var forced bool
-	rc.Control(func(fd uintptr) {
+	if err := rc.Control(func(fd uintptr) {
 		forced = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_SNDBUFFORCE, size) == nil &&
 			unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUFFORCE, size) == nil
-	})
+	}); err != nil {
+		return err
+	}
 	if !forced {
-		conn.SetWriteBuffer(size)
-		conn.SetReadBuffer(size)
+		if err := conn.SetWriteBuffer(size); err != nil {
+			return err
+		}
+		if err := conn.SetReadBuffer(size); err != nil {
+			return err
+		}
 	}
 	return nil
 }
