@@ -239,7 +239,9 @@ func (d *Daemon) activate(ctx context.Context, cfg, old *config.Config) error {
 		// Keep running on the previous configuration; re-apply it to pick
 		// up transitions that happened while its monitors were stopped.
 		d.startLocked(ctx, prev)
-		d.applyLocked(d.cfg, d.monitors)
+		// A failure is logged and recorded in d.apply by applyLocked; the
+		// caller reports err, the reason the new configuration was refused.
+		_ = d.applyLocked(d.cfg, d.monitors)
 		return err
 	}
 	if err == nil {
@@ -294,7 +296,8 @@ func (d *Daemon) onEvent(ev health.Event) {
 	if ev.Gen != d.gen {
 		return
 	}
-	d.applyLocked(d.cfg, d.monitors)
+	// A failure is logged and recorded in d.apply; reconcile retries it.
+	_ = d.applyLocked(d.cfg, d.monitors)
 }
 
 // applyLocked computes and installs the ruleset for cfg and monitors and,
@@ -388,7 +391,8 @@ func (d *Daemon) reconcile() {
 	}
 	if !ok || d.apply.Error != "" {
 		d.log.Warn("reconcile: re-applying table", "missing", !ok)
-		d.applyLocked(d.cfg, d.monitors)
+		// A failure is logged and recorded in d.apply; the next reconcile retries it.
+		_ = d.applyLocked(d.cfg, d.monitors)
 	}
 }
 
@@ -509,7 +513,10 @@ func flushConntrack(mark, mask uint32) error {
 
 func parseLevel(s string) slog.Level {
 	var l slog.Level
-	l.UnmarshalText([]byte(s))
+	// config.Load validates log.level, so this fallback is not expected.
+	if err := l.UnmarshalText([]byte(s)); err != nil {
+		return slog.LevelInfo
+	}
 	return l
 }
 

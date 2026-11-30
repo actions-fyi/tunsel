@@ -175,9 +175,11 @@ func Serve(ctx context.Context, path string, report func(Request) Report) error 
 			if err != nil {
 				return
 			}
-			// A conntrack dump can take a moment on a busy router.
-			c.SetDeadline(time.Now().Add(10 * time.Second))
-			answer(c, report)
+			// A conntrack dump can take a moment on a busy router. Without
+			// the deadline a stalled client would block the accept loop.
+			if err := c.SetDeadline(time.Now().Add(10 * time.Second)); err == nil {
+				answer(c, report)
+			}
 			c.Close()
 		}
 	}()
@@ -191,10 +193,11 @@ func answer(c net.Conn, report func(Request) Report) {
 	}
 	req, err := parseRequest(line)
 	if err != nil {
-		json.NewEncoder(c).Encode(map[string]string{"error": err.Error()})
+		// A write error means the client has gone; there is no one to tell.
+		_ = json.NewEncoder(c).Encode(map[string]string{"error": err.Error()})
 		return
 	}
-	json.NewEncoder(c).Encode(report(req))
+	_ = json.NewEncoder(c).Encode(report(req))
 }
 
 // Fetch reads a report from the daemon.
@@ -204,7 +207,9 @@ func Fetch(path string, req Request) (*Report, error) {
 		return nil, fmt.Errorf("daemon not reachable at %s: %w", path, err)
 	}
 	defer c.Close()
-	c.SetDeadline(time.Now().Add(15 * time.Second))
+	if err := c.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
+		return nil, err
+	}
 	if _, err := fmt.Fprintln(c, req); err != nil {
 		return nil, err
 	}
