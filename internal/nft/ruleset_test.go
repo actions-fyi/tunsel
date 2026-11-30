@@ -25,7 +25,7 @@ func netns(t *testing.T) (*Manager, func(args ...string) string) {
 	if out, err := exec.Command("ip", "netns", "add", name).CombinedOutput(); err != nil {
 		t.Skipf("cannot create netns: %v: %s", err, out)
 	}
-	t.Cleanup(func() { exec.Command("ip", "netns", "del", name).Run() })
+	t.Cleanup(func() { _ = exec.Command("ip", "netns", "del", name).Run() })
 	f, err := os.Open("/run/netns/" + name)
 	if err != nil {
 		t.Fatal(err)

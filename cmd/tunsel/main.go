@@ -66,7 +66,9 @@ func configFlag(fs *flag.FlagSet) *string {
 func run(args []string) error {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	path := configFlag(fs)
-	fs.Parse(args)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
 	// An invalid config refuses to start and leaves any existing table alone.
 	cfg, err := config.Load(*path)
 	if err != nil {
@@ -80,7 +82,9 @@ func run(args []string) error {
 func check(args []string) error {
 	fs := flag.NewFlagSet("check", flag.ExitOnError)
 	path := configFlag(fs)
-	fs.Parse(args)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
 	cfg, err := config.Load(*path)
 	if err != nil {
 		return err
@@ -97,7 +101,9 @@ func showStatus(args []string) error {
 	fs.BoolVar(&req.Flows, "flows", false, "include the conntrack flows per tunnel")
 	fs.BoolVar(&req.History, "history", false, "include the RTT history per health target")
 	fs.BoolVar(&req.Learned, "learned", false, "include the measured destinations and their tunnels")
-	fs.Parse(args)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
 	r, err := status.Fetch(*socket, req)
 	if err != nil {
 		return err

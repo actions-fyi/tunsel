@@ -1,0 +1,8 @@
+version: "2"
+
+linters:
+  exclusions:
+    presets:
+      # Don't ask errcheck to check Close, Flush, os.Remove or fmt.Fprint*: a
+      # failure there has no one to report to, or shows up on the next write.
+      - std-error-handling
