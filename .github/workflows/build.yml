@@ -27,7 +27,7 @@ env:
   # whenever the GitHub API answers without 3.x releases. Renovate updates it
   # through customManagers:githubActionsVersions (in the actions-fyi preset).
   # renovate: datasource=github-releases depName=go-task/task extractVersion=^v(?<version>.+)$
-  TASK_VERSION: 3.54.0
+  TASK_VERSION: 3.55.0
 
 # Actions are pinned to commit SHAs; Renovate keeps them current.
 jobs:
