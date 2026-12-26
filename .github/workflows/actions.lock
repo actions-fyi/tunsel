@@ -17,6 +17,7 @@ workflows:
     '.github/workflows/codeql.yml': []
     '.github/workflows/coverage.yml': []
     '.github/workflows/flowpact.yml': []
+    '.github/workflows/go.yml': []
     '.github/workflows/gofix.yml': []
     '.github/workflows/label-sync.yml': []
     '.github/workflows/pr-metadata.yml': []
@@ -24,6 +25,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@v8.0.2'
     '.github/workflows/renovate.yml': []
+    '.github/workflows/title-edit.yml': []
+    '.github/workflows/vulncheck.yml': []
     '.github/workflows/workflow-sync.yml': []
     '.github/workflows/zizmor.yml': []
 dependencies:
