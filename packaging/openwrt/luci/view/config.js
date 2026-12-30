@@ -14,8 +14,9 @@
 // typos early.
 
 // One Go duration term, e.g. "1.5s"; a duration is one or more of them.
-// Without nested quantifiers, so matching stays linear.
-const DURATION_TERM = /\d+\.?\d*(?:ns|us|µs|ms|s|m|h)/y;
+// The fraction needs its dot: were the dot optional, a run of digits could be
+// split in many ways and a failed match would take quadratic time.
+const DURATION_TERM = /\d+(?:\.\d*)?(?:ns|us|µs|ms|s|m|h)/y;
 
 const callInitAction = rpc.declare({
 	object: 'luci',
@@ -45,7 +46,7 @@ function duration(_sid, value) {
 }
 
 function percent(_sid, value) {
-	if (value === '' || /^\d+\.?\d*%$/.test(value))
+	if (value === '' || /^\d+(?:\.\d*)?%$/.test(value))
 		return true;
 	return _('Expecting a percentage, e.g. 15%');
 }
